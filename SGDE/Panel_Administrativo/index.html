@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Administración — Estudiantes Informática | SGDE</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="top-header">
+      <div class="logo-area">
+        <i class="fas fa-university logo-icon"></i>
+        <div>
+          <h1>SGDE</h1>
+          <div style="font-size:0.85rem;color:var(--muted)">Panel Administrativo — Informática</div>
+        </div>
+      </div>
+      <div class="user-info">
+        <div class="user-name">Administrador</div>
+        <a href="../index.html" class="logout-link" title="Salir"><i class="fas fa-sign-out-alt"></i></a>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Listado de Estudiantes</h2>
+        <div class="status-summary">
+          <div class="status-pill"><i class="fas fa-laptop-code"></i> <span>Carrera: Informática</span></div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input type="text" id="searchInput" placeholder="Buscar estudiante...">
+            <button id="searchBtn"><i class="fas fa-search"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="studentList" class="list"></div>
+    </section>
+  </div>
+
+  <script>
+    const students = [
+      { nombre:"Juan Pérez", matricula:"I21050333", semestre:"6°", estado:"Activo" },
+      { nombre:"María López", matricula:"I21050124", semestre:"5°", estado:"Activo" },
+      { nombre:"Carlos Díaz", matricula:"I21050456", semestre:"4°", estado:"Baja Temporal" },
+      { nombre:"Lucía Torres", matricula:"I21050078", semestre:"3°", estado:"Activo" },
+      { nombre:"Miguel Ramos", matricula:"I21050211", semestre:"6°", estado:"Activo" },
+      { nombre:"Fernanda Gómez", matricula:"I21050189", semestre:"2°", estado:"Activo" },
+      { nombre:"Ricardo Silva", matricula:"I21050301", semestre:"5°", estado:"Activo" },
+      { nombre:"Valeria Cruz", matricula:"I21050490", semestre:"1°", estado:"Nuevo Ingreso" },
+      { nombre:"Andrés Molina", matricula:"I21050512", semestre:"6°", estado:"Activo" },
+      { nombre:"Sofía Herrera", matricula:"I21050045", semestre:"4°", estado:"Activo" }
+    ];
+
+    const container = document.getElementById("studentList");
+
+    function renderList(filter="") {
+      container.innerHTML = "";
+      students
+        .filter(s => s.nombre.toLowerCase().includes(filter.toLowerCase()) || s.matricula.includes(filter))
+        .forEach(s => {
+          const item = document.createElement("div");
+          item.className = "document-item";
+          item.innerHTML = `
+            <div class="doc-details">
+              <div class="status-icon"><i class="fas fa-user-graduate"></i></div>
+              <div>
+                <div class="doc-name">${s.nombre}</div>
+                <div class="note">Matrícula: ${s.matricula} • Semestre: ${s.semestre}</div>
+              </div>
+            </div>
+            <div class="doc-actions">
+              <div class="badge ${s.estado.includes('Baja') ? 'rejected' : 'approved'}">${s.estado}</div>
+              <a href="ver_información.html" class="btn view"><i class="fas fa-folder-open"></i> Ver Información</a>
+            </div>
+          `;
+          container.appendChild(item);
+        });
+    }
+
+    renderList();
+
+    document.getElementById("searchBtn").addEventListener("click", ()=>{
+      const term = document.getElementById("searchInput").value.trim();
+      renderList(term);
+    });
+
+    document.getElementById("searchInput").addEventListener("keyup", (e)=>{
+      renderList(e.target.value.trim());
+    });
+  </script>
+</body>
+</html>

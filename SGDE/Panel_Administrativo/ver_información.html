@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ver Información del Alumno | SGDE</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="styless.css">
+</head>
+<body>
+  <div class="top-header" role="banner">
+    <div class="logo-area">
+      <i class="fas fa-university logo-icon" aria-hidden="true"></i>
+      <div>
+        <h1>SGDE</h1>
+        <div style="font-size:0.85rem;color:var(--muted)">Panel Administrativo</div>
+      </div>
+    </div>
+    <div class="user-info">
+      <div>Administrador • María López</div>
+      <a href="index.html" title="Volver al panel" style="margin-left:8px"><i class="fas fa-arrow-left"></i></a>
+    </div>
+  </div>
+
+  <main class="container" role="main">
+    <section class="panel" aria-labelledby="panel-title">
+      <div class="panel-head">
+        <div>
+          <div class="title" id="panel-title">Ver Información del Alumno</div>
+          <div class="subtitle">Revisión y validación de los documentos</div>
+        </div>
+
+        <div class="summary" aria-hidden="true">
+          <div id="overallPill" class="overall-pill overall-pending"><i class="fas fa-info-circle"></i> Estado: Pendiente</div>
+        </div>
+      </div>
+
+      <div class="student-info" aria-label="Datos del alumno">
+        <div class="student-meta">
+          <div class="name">Juan Pérez Gómez</div>
+          <div class="small">Matrícula: I21050333 • Carrera: Informática • Semestre: 5°</div>
+        </div>
+        <div class="student-actions">
+          <button class="btn view" onclick="window.location.href='perfil_estudiante.html?matricula=I21050333'"><i class="fas fa-user"></i> Ver Perfil</button>
+        </div>
+      </div>
+
+      <h3 style="margin: 6px 0 12px 0">Documentos Básicos</h3>
+
+      <div class="docs" id="docsGrid">
+      </div>
+
+      <div class="actions-global">
+        <button class="save-btn" id="saveBtn">Guardar Cambios</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2025 Sistema de Gestión Escolar — SGDE
+  </footer>
+
+  <script>
+    const documents = [
+      { id: 'ine', title: 'INE / Identificación', file: 'ine.pdf', state: 'pendiente', icon: 'fa-id-card' },
+      { id: 'curp', title: 'CURP', file: 'curp.pdf', state: 'pendiente', icon: 'fa-id-badge' },
+      { id: 'domicilio', title: 'Comprobante de Domicilio', file: 'domicilio.pdf', state: 'pendiente', icon: 'fa-house' },
+      { id: 'autenticidad', title: 'Carta de Autenticidad', file: 'autenticidad.pdf', state: 'pendiente', icon: 'fa-file-signature' }
+    ];
+
+    const docsGrid = document.getElementById('docsGrid');
+    const overallPill = document.getElementById('overallPill');
+
+    function renderDocs(){
+      docsGrid.innerHTML = '';
+      documents.forEach(doc => {
+        const card = document.createElement('div');
+        card.className = 'doc-card';
+        card.id = 'doc-' + doc.id;
+
+        const statusClass = doc.state === 'pendiente' ? 'status-pend' : (doc.state === 'validado' ? 'status-valid' : 'status-rej');
+        const statusText = doc.state === 'pendiente' ? 'Pendiente' : (doc.state === 'validado' ? 'Validado' : 'Rechazado');
+
+        card.innerHTML = `
+          <div class="doc-icon"><i class="fas ${doc.icon}"></i></div>
+          <h4>${doc.title}</h4>
+          <div class="doc-desc">Archivo: <span style="font-weight:600">${doc.file}</span></div>
+          <div class="status-line ${statusClass}">Estado: ${statusText}</div>
+          <div class="doc-actions">
+            <button class="btn view" onclick="openViewer('${doc.file}')"><i class="fas fa-eye"></i> Ver</button>
+            <button class="btn valid" onclick="setState('${doc.id}','validado')"><i class="fas fa-check"></i> Validar</button>
+            <button class="btn reject" onclick="setState('${doc.id}','rechazado')"><i class="fas fa-times"></i> Rechazar</button>
+          </div>
+        `;
+        docsGrid.appendChild(card);
+      });
+
+      updateOverall();
+    }
+
+    function setState(id, newState){
+      const doc = documents.find(d => d.id === id);
+      if(!doc) return;
+      doc.state = newState;
+      renderDocs();
+    }
+
+    function updateOverall(){
+      const states = documents.map(d => d.state);
+      let overall = 'validado';
+      if(states.includes('rechazado')) overall = 'rechazado';
+      else if(states.includes('pendiente')) overall = 'pendiente';
+      overallPill.className = 'overall-pill';
+      if(overall === 'validado'){
+        overallPill.classList.add('overall-approved');
+        overallPill.innerHTML = '<i class="fas fa-check-circle"></i> Estado: Validado';
+      } else if(overall === 'rechazado'){
+        overallPill.classList.add('overall-rejected');
+        overallPill.innerHTML = '<i class="fas fa-times-circle"></i> Estado: Rechazado';
+      } else {
+        overallPill.classList.add('overall-pending');
+        overallPill.innerHTML = '<i class="fas fa-info-circle"></i> Estado: Pendiente';
+      }
+    }
+
+    function openViewer(file){
+      const url = 'visualizador_pdf.html?file=' + encodeURIComponent(file);
+      window.open(url, 'curp.pdf');
+    }
+
+    document.getElementById('saveBtn').addEventListener('click', ()=>{
+      const summary = documents.map(d => `${d.title}: ${d.state}`).join('\\n');
+      alert('Guardando estados (simulado):\\n\\n' + summary);
+    });
+
+    renderDocs();
+  </script>
+</body>
+</html>
